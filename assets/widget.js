@@ -1,7 +1,7 @@
-/* 호텔 더 보타닉 세운명동 — 분양 안내 AI 컨시어지 · 방문예약(전화 상담) 위젯
+/* 호텔 더 보타닉 세운명동 — 분양 안내 AI 컨시어지 · 방문예약(FormSubmit AJAX 접수) 위젯
  * 외부 유료 API 없이 내장 규칙/키워드 기반으로 동작합니다.
  * 답변 데이터는 이 사이트(index.html)에 기록된 검증 정보만 사용합니다.
- * 방문예약은 기존 페이지와 동일하게 대표번호 1555-1903 전화 상담으로 연결합니다.
+ * 방문예약은 FormSubmit AJAX(sinhwa9865@naver.com)로 접수 후 대표번호 1555-1903으로 안내 연락드립니다.
  */
 (function () {
   "use strict";
@@ -10,6 +10,11 @@
 
   var TEL_HREF = "tel:15551903";
   var TEL_TEXT = "1555-1903";
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/sinhwa9865@naver.com";
+  var FORM_SUBJECT = "[호텔 더 보타닉] 새 방문예약 접수";
+  var COMPLEX_NAME = "호텔 더 보타닉 세운명동";
+  var ICON_CHECK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
+  var ICON_PHONE_LG = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
   var FALLBACK_TEXT = "문의하신 내용은 현재 안내 자료에서 확인되지 않습니다. 분양가·계약 조건 등 세부 내용은 1555-1903 또는 방문예약으로 바로 확인해 드립니다.";
 
   var ICON_SPARKLE = '<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true"><path d="M12 0c.72 6.62 4.66 10.56 12 12-7.34 1.44-11.28 5.38-12 12-.72-6.62-4.66-10.56-12-12C7.34 10.56 11.28 6.62 12 0z" fill="currentColor"/></svg>';
@@ -193,7 +198,7 @@
                 '<div class="bn-time-grid" id="bnTimePm" role="group" aria-label="오후 시간 선택"></div>',
               '</div>',
             '</div>',
-            '<p class="bn-vm-hint">' + ICON_PHONE_SM + '<span>방문예약은 대표번호 1555-1903 전화 상담으로 진행됩니다.</span></p>',
+            '<p class="bn-vm-hint">' + ICON_PHONE_SM + '<span>접수하신 방문예약은 확인 후 대표번호 1555-1903으로 안내 연락드립니다.</span></p>',
             '<p class="bn-vm-err" id="bnStep1Err" role="alert"></p>',
             '<button type="button" class="bn-vm-primary" id="bnStep1Next" disabled>다음 · 예약자 정보 입력</button>',
           '</section>',
@@ -203,6 +208,7 @@
               '<button type="button" class="bn-pickbar-change" id="bnPickChange">변경</button>',
             '</div>',
             '<form id="bnVisitForm" novalidate>',
+              '<div class="bn-hp" aria-hidden="true"><label for="bnHoney">회사명</label><input id="bnHoney" name="_honey" type="text" tabindex="-1" autocomplete="off"></div>',
               '<div class="bn-ul-field" id="bnFName">',
                 '<label for="bnName">예약자 성함</label>',
                 '<input id="bnName" type="text" placeholder="성함을 입력해 주세요" autocomplete="name" maxlength="20">',
@@ -214,23 +220,25 @@
               '<label class="bn-consent-v2" for="bnAgree">',
                 '<input type="checkbox" id="bnAgree">',
                 '<span class="bn-chk" aria-hidden="true"></span>',
-                '<span class="bn-consent-txt">전화 상담 연결을 위한 성함·휴대폰 번호 입력에 동의합니다.</span>',
+                '<span class="bn-consent-txt">방문 상담 안내를 위한 개인정보 수집·이용에 동의합니다.</span>',
               '</label>',
               '<p class="bn-vm-err" id="bnErr" role="alert"></p>',
               '<div class="bn-vm-actions">',
                 '<button type="button" class="bn-vm-back" id="bnStep2Back">이전</button>',
-                '<button type="submit" class="bn-vm-primary bn-vm-submit">예약 내용 확인하기</button>',
+                '<button type="submit" class="bn-vm-primary bn-vm-submit" id="bnSubmitBtn">사전 방문예약 접수하기</button>',
               '</div>',
             '</form>',
           '</section>',
-          '<section class="bn-vm-step bn-done" id="bnStep3" aria-label="예약 상담 연결 확인" hidden>',
-            '<div class="bn-done-ic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg></div>',
-            '<h4 class="bn-done-title" id="bnDoneTitle">전화 상담 연결이 준비되었습니다.</h4>',
-            '<p class="bn-done-sub" id="bnDoneSub">아래 버튼을 누르면 1555-1903으로 연결됩니다.</p>',
-            '<div class="bn-summary"><div><span>예약자 성함</span><b id="bnSumName"></b></div><div><span>휴대폰 번호</span><b id="bnSumPhone"></b></div><div><span>방문 희망 일자</span><b id="bnSumDate"></b></div><div><span>방문 희망 시간</span><b id="bnSumTime"></b></div></div>',
-            '<a class="bn-done-go" id="bnGoReserve" href="' + TEL_HREF + '">' + ICON_PHONE + '전화 상담 연결 · 1555-1903</a>',
-            '<p class="bn-done-note" id="bnDoneNote">선택하신 일정은 자동으로 복사되었습니다. 전화 상담 시 예약자 성함과 방문 희망 일시를 안내해 주세요. 방문 일정은 통화 상담으로 최종 확정됩니다.</p>',
-            '<button type="button" class="bn-done-back" id="bnBackEdit">일정 수정하기</button>',
+          '<section class="bn-vm-step bn-done" id="bnStep3" aria-label="예약 접수 확인" hidden>',
+            '<div class="bn-done-ic" id="bnDoneIc">' + ICON_CHECK + '</div>',
+            '<h4 class="bn-done-title" id="bnDoneTitle">방문예약이 접수되었습니다.</h4>',
+            '<p class="bn-done-sub" id="bnDoneSub">확인 후 대표번호 1555-1903으로 안내 연락드리겠습니다.</p>',
+            '<div class="bn-summary"><div><span>방문 희망일</span><b id="bnSumDate"></b></div><div><span>방문 희망시간</span><b id="bnSumTime"></b></div><div><span>예약자 성함</span><b id="bnSumName"></b></div><div><span>연락처</span><b id="bnSumPhone"></b></div></div>',
+            '<a class="bn-done-go" id="bnGoReserve" href="' + TEL_HREF + '">' + ICON_PHONE + '전화 문의 · 1555-1903</a>',
+            '<button type="button" class="bn-done-copy" id="bnRetry" hidden>다시 시도</button>',
+            '<p class="bn-done-note" id="bnDoneNote" hidden></p>',
+            '<button type="button" class="bn-done-back" id="bnBackEdit" hidden>일정 수정하기</button>',
+            '<button type="button" class="bn-done-close" id="bnDoneClose" data-bn-close-visit>닫기</button>',
           '</section>',
         '</div>',
       '</section>',
@@ -285,6 +293,12 @@
   var sumTime = root.querySelector("#bnSumTime");
   var goReserve = root.querySelector("#bnGoReserve");
   var backEdit = root.querySelector("#bnBackEdit");
+  var submitBtn = root.querySelector("#bnSubmitBtn");
+  var honeyInput = root.querySelector("#bnHoney");
+  var retryBtn = root.querySelector("#bnRetry");
+  var doneNote = root.querySelector("#bnDoneNote");
+  var doneIc = root.querySelector("#bnDoneIc");
+  var doneClose = root.querySelector("#bnDoneClose");
 
   /* 주제 버튼 */
   TOPICS.forEach(function (t) {
@@ -527,11 +541,13 @@
     else if (!botModal.hidden) closeBot();
   });
 
-  /* ───────── 방문예약 폼 v2 (2단계 위저드 + 전화 상담 연결 확인) ───────── */
+  /* ───────── 방문예약 폼 v2 (2단계 위저드 + FormSubmit AJAX 접수 확인) ───────── */
   var selDate = "";
   var selTime = "";
   var completed = false;
   var currentStep = 1;
+  var lastCopyStr = "";
+  var submitting = false;
   var viewYear = TODAY.getFullYear();
   var viewMonth = TODAY.getMonth();
   var MAX_MONTHS = 6;
@@ -687,15 +703,79 @@
     selDate = "";
     selTime = "";
     completed = false;
+    lastCopyStr = "";
     errEl.textContent = "";
     step1Err.textContent = "";
     [nameField, phoneField].forEach(function (f) { f.classList.remove("err"); });
+    step3El.classList.remove("is-success", "is-fallback");
+    retryBtn.hidden = true;
+    doneNote.hidden = true;
+    doneNote.textContent = "";
+    backEdit.hidden = true;
+    if (honeyInput) honeyInput.value = "";
+    setSubmitting(false);
     viewYear = TODAY.getFullYear();
     viewMonth = TODAY.getMonth();
     buildTimeButtons();
     renderCal();
     updateStep1State();
     goStep(1);
+  }
+
+  function setSubmitting(on) {
+    submitting = on;
+    submitBtn.disabled = on;
+    submitBtn.classList.toggle("is-loading", on);
+    submitBtn.setAttribute("aria-busy", on ? "true" : "false");
+    submitBtn.textContent = on ? "접수 중..." : "사전 방문예약 접수하기";
+    retryBtn.disabled = on;
+    retryBtn.textContent = on ? "접수 중..." : "다시 시도";
+    pickChange.disabled = on;
+    step2Back.disabled = on;
+  }
+
+  function fillSummary(data) {
+    sumName.textContent = data.name;
+    sumPhone.textContent = data.phone;
+    sumDate.textContent = fmtShortDate(data.date);
+    sumTime.textContent = data.time;
+  }
+
+  function showSuccess(data) {
+    completed = true;
+    step3El.classList.remove("is-fallback");
+    step3El.classList.add("is-success");
+    doneIc.innerHTML = ICON_CHECK;
+    doneTitle.textContent = "방문예약이 접수되었습니다.";
+    doneSub.textContent = "확인 후 대표번호 " + TEL_TEXT + "으로 안내 연락드리겠습니다.";
+    fillSummary(data);
+    goReserve.innerHTML = ICON_PHONE + "전화 문의 · " + TEL_TEXT;
+    goReserve.setAttribute("href", TEL_HREF);
+    retryBtn.hidden = true;
+    doneNote.hidden = true;
+    doneNote.textContent = "";
+    backEdit.hidden = true;
+    goStep(3);
+    try { goReserve.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function showFallback(data, copied) {
+    step3El.classList.remove("is-success");
+    step3El.classList.add("is-fallback");
+    doneIc.innerHTML = ICON_PHONE_LG;
+    doneTitle.textContent = "방문예약 접수 연결이 원활하지 않습니다.";
+    doneSub.textContent = copied
+      ? "선택하신 방문 일정이 클립보드에 자동으로 복사되었습니다. 아래 버튼으로 전화 연결 후 말씀해 주시면 방문예약을 도와드립니다."
+      : "아래 버튼으로 전화 연결 후, 선택하신 일정과 성함·연락처를 말씀해 주시면 방문예약을 도와드립니다.";
+    fillSummary(data);
+    goReserve.innerHTML = ICON_PHONE + "전화로 방문예약 · " + TEL_TEXT;
+    goReserve.setAttribute("href", TEL_HREF);
+    retryBtn.hidden = false;
+    doneNote.hidden = false;
+    doneNote.textContent = "잠시 후 다시 시도하시거나, 전화로 바로 예약해 주세요.";
+    backEdit.hidden = false;
+    goStep(3);
+    try { goReserve.focus({ preventScroll: true }); } catch (e) {}
   }
 
   function fail(msg, fieldEl, focusEl) {
@@ -727,39 +807,86 @@
     });
   }
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
+  function buildPayload(data) {
+    return {
+      "단지명": COMPLEX_NAME,
+      "방문 희망일": fmtShortDate(data.date),
+      "방문 희망시간": data.time,
+      "예약자 성함": data.name,
+      "연락처": data.phone,
+      "_subject": FORM_SUBJECT,
+      "_template": "table",
+      "_captcha": "false",
+      "_honey": honeyInput ? honeyInput.value : ""
+    };
+  }
+
+  function submitVisit() {
+    if (submitting) return;
     errEl.textContent = "";
     [nameField, phoneField].forEach(function (f) { f.classList.remove("err"); });
     var name = nameInput.value.trim();
     var digits = phoneInput.value.replace(/\D/g, "");
     if (name.length < 1) { fail("예약자 성함을 입력해 주세요.", nameField, nameInput); return; }
     if (digits.length < 9 || digits.length > 11 || digits.charAt(0) !== "0") { fail("휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)", phoneField, phoneInput); return; }
-    if (!agreeInput.checked) { fail("전화 상담 연결을 위한 입력에 동의해 주세요.", null, agreeInput); return; }
+    if (!agreeInput.checked) { fail("방문 상담 안내를 위한 개인정보 수집·이용에 동의해 주세요.", null, agreeInput); return; }
     if (!selDate || !selTime) { goStep(1); return; }
 
     var data = { name: name, phone: phoneInput.value, date: selDate, time: selTime };
     var copyStr = [
-      "[호텔 더 보타닉 세운명동 방문예약 · 전화 상담]",
+      "[호텔 더 보타닉 세운명동 방문예약]",
+      "방문 희망일: " + fmtShortDate(data.date),
+      "방문 희망시간: " + data.time,
       "예약자 성함: " + data.name,
-      "휴대폰 번호: " + data.phone,
-      "방문 희망 일자: " + fmtDate(data.date),
-      "방문 희망 시간: " + data.time
+      "연락처: " + data.phone
     ].join("\n");
+    lastCopyStr = copyStr;
+    var payload = buildPayload(data);
+    /* 클립보드 복사는 사용자 제스처(제출 클릭) 안에서 바로 시작해 두고, 전송 실패 시 폴백 안내에 사용 */
+    var copiedPromise = copyText(copyStr);
+    setSubmitting(true);
 
-    copyText(copyStr).then(function (ok) {
-      sumName.textContent = data.name;
-      sumPhone.textContent = data.phone;
-      sumDate.textContent = fmtDate(data.date);
-      sumTime.textContent = data.time;
-      doneTitle.textContent = "전화 상담 연결이 준비되었습니다.";
-      doneSub.textContent = ok
-        ? "아래 버튼을 누르면 1555-1903으로 연결됩니다."
-        : "전화 상담 시 아래 예약 내용을 안내해 주세요.";
-      completed = true;
-      goStep(3);
-      try { goReserve.focus({ preventScroll: true }); } catch (e2) {}
-    });
+    var finished = false;
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 15000) : null;
+    function finish(ok) {
+      if (finished) return;
+      finished = true;
+      if (timer) clearTimeout(timer);
+      setSubmitting(false);
+      if (ok) {
+        showSuccess(data);
+      } else {
+        copiedPromise.then(function (copied) { showFallback(data, copied); });
+      }
+    }
+
+    try {
+      fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return null; }).then(function (json) {
+          var good = !!(res.ok && json && (json.success === true || json.success === "true"));
+          finish(good);
+        });
+      }).catch(function () {
+        finish(false);
+      });
+    } catch (e) {
+      finish(false);
+    }
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    submitVisit();
+  });
+
+  retryBtn.addEventListener("click", function () {
+    submitVisit();
   });
 
   backEdit.addEventListener("click", function () {

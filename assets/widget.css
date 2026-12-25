@@ -1,4 +1,4 @@
-/* 호텔 더 보타닉 세운명동 — 분양 안내 AI 컨시어지 & 방문예약(전화 상담) 위젯
+/* 호텔 더 보타닉 세운명동 — 분양 안내 AI 컨시어지 & 방문예약(FormSubmit 접수) 위젯
  * 팔레트: 딥 그린(#0E332A / #124236 / #08211B) + 샴페인 골드(#C8A96A) + 아이보리(#F6F1E6) + 화이트
  * (work/humanville_site/assets/widget.css 구조를 보타닉 브랜드 컬러로 커스터마이징) */
 .bn-root{
@@ -313,6 +313,7 @@ body.bn-lock{overflow:hidden}
   transition:opacity .15s ease,transform .1s ease,box-shadow .15s ease;
 }
 .bn-vm-primary:active:not(:disabled){transform:translateY(1px)}
+.bn-vm-primary.is-loading{opacity:.72;cursor:progress}
 .bn-vm-primary:disabled{background:#E6DFD2;border-color:var(--bn-line2);color:#A3AFA8;box-shadow:none;cursor:not-allowed}
 
 /* 2단계: 선택 일시 슬림 요약 바 */
@@ -329,6 +330,9 @@ body.bn-lock{overflow:hidden}
   background:#fff;color:var(--bn-deep);font-family:var(--bn-sans);font-size:12.5px;font-weight:800;cursor:pointer;
 }
 .bn-pickbar-change:hover{background:var(--bn-deep);color:var(--bn-gold-l)}
+
+/* 허니팟(숨김 스팸 방지 필드) */
+.bn-hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 
 /* 언더라인 미니멀 입력칸 */
 .bn-ul-field{margin-top:16px;padding:0 2px}
@@ -381,10 +385,24 @@ body.bn-lock{overflow:hidden}
 .bn-summary span{color:var(--bn-muted);flex:0 0 auto}
 .bn-summary b{color:var(--bn-deep);text-align:right;font-weight:800}
 .bn-done-go{
-  display:flex;align-items:center;justify-content:center;height:54px;margin-top:14px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;gap:8px;height:54px;margin-top:14px;border-radius:16px;
   background:linear-gradient(135deg,#EAD8AE,#C8A96A);color:#13221C;font-size:16px;font-weight:800;
   letter-spacing:-.01em;text-decoration:none;box-shadow:0 8px 20px rgba(200,169,106,.32);
 }
+.bn-done-go svg{width:18px;height:18px;flex:0 0 auto}
+.bn-done-copy{
+  display:flex;align-items:center;justify-content:center;gap:7px;width:100%;height:48px;margin-top:8px;border-radius:16px;
+  border:1px solid var(--bn-deep);background:#fff;color:var(--bn-deep);font-family:var(--bn-sans);font-size:15px;font-weight:800;
+  letter-spacing:-.01em;cursor:pointer;
+}
+.bn-done-copy:hover{background:var(--bn-gold-soft);border-color:var(--bn-gold)}
+.bn-done-close{
+  display:flex;align-items:center;justify-content:center;width:100%;height:48px;margin-top:8px;border-radius:16px;
+  border:1px solid var(--bn-line2);background:#fff;color:var(--bn-deep);font-family:var(--bn-sans);font-size:15px;font-weight:800;
+  letter-spacing:-.01em;cursor:pointer;
+}
+.bn-done-close:hover{border-color:var(--bn-deep);background:var(--bn-gold-soft)}
+.bn-done.is-fallback .bn-done-ic{background:var(--bn-gold-soft);border-color:var(--bn-gold);color:var(--bn-gold-ink);box-shadow:0 0 0 4px rgba(200,169,106,.14)}
 .bn-done-call{
   display:flex;align-items:center;justify-content:center;gap:7px;height:48px;margin-top:8px;border-radius:16px;
   border:1px solid var(--bn-deep);background:#fff;color:var(--bn-deep);font-size:15px;font-weight:800;text-decoration:none;
