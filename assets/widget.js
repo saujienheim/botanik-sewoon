@@ -1,7 +1,7 @@
 /* 호텔 더 보타닉 세운명동 — 분양 안내 AI 컨시어지 · 방문예약(FormSubmit AJAX 접수) 위젯
  * 외부 유료 API 없이 내장 규칙/키워드 기반으로 동작합니다.
  * 답변 데이터는 이 사이트(index.html)에 기록된 검증 정보만 사용합니다.
- * 방문예약은 FormSubmit AJAX(sinhwa9865@naver.com)로 접수 후 대표번호 1555-1903으로 안내 연락드립니다.
+ * 방문예약은 FormSubmit AJAX(sh1986@naver.com)로 접수 후 대표번호 1555-1903으로 안내 연락드립니다.
  */
 (function () {
   "use strict";
@@ -10,7 +10,7 @@
 
   var TEL_HREF = "tel:15551903";
   var TEL_TEXT = "1555-1903";
-  var FORM_ENDPOINT = "https://formsubmit.co/ajax/sinhwa9865@naver.com";
+  var FORM_ENDPOINT = "https://formsubmit.co/ajax/sh1986@naver.com";
   var FORM_SUBJECT = "[호텔 더 보타닉] 새 방문예약 접수";
   var COMPLEX_NAME = "호텔 더 보타닉 세운명동";
   var ICON_CHECK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
