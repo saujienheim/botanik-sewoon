@@ -21,19 +21,16 @@
   var AVATAR_SRC = "assets/ai-bot-cutout.webp";
   var ICON_PHONE = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
   var ICON_PHONE_SM = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
-  var ICON_MIC = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.8" width="6" height="10.6" rx="3"/><path d="M5.2 11a6.8 6.8 0 0 0 13.6 0"/><path d="M12 17.8v3.2"/></svg>';
-  var ICON_SEND = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5.5"/><path d="M5.8 11.7L12 5.5l6.2 6.2"/></svg>';
+  var ICON_SEND = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 2.5L10.7 13.3"/><path d="M21.5 2.5l-6.6 19-4.2-8.2-8.2-4.2 19-6.6z"/></svg>';
 
   /* ───────── 상담 지식 데이터 (index.html 기록 기준) ───────── */
   var TOPICS = [
-    { id: "price", label: "분양가가 궁금해요" },
+    { id: "price", label: "분양가" },
     { id: "area", label: "객실 면적·타입" },
-    { id: "ops", label: "운영 실적 OCC·ADR" },
     { id: "yield", label: "배당수익률" },
     { id: "operate", label: "위탁운영 구조" },
     { id: "facility", label: "호텔 부대시설" },
-    { id: "location", label: "입지·교통" },
-    { id: "visit", label: "방문예약·문의" }
+    { id: "location", label: "입지·교통" }
   ];
 
   var KB = [
@@ -135,27 +132,20 @@
         '<header class="bn-bot-head">',
           '<div class="bn-bot-id">',
             '<span class="bn-bot-avatar"><img src="' + AVATAR_SRC + '" alt="" width="38" height="46"></span>',
-            '<div class="bn-bot-brand"><span class="bn-bot-eyebrow">BOTANIK SEWOON MYEONGDONG</span><strong id="bnBotTitle">분양 안내 AI 컨시어지</strong></div>',
+            '<div class="bn-bot-brand"><strong id="bnBotTitle">호텔 더 보타닉 AI 상담</strong><span class="bn-bot-status"><i class="bn-bot-dot" aria-hidden="true"></i>온라인 · 24시간 자동 안내</span></div>',
           '</div>',
-          '<button type="button" class="bn-x" data-bn-close-bot aria-label="분양 안내 AI 컨시어지 닫기">×</button>',
+          '<button type="button" class="bn-x" data-bn-close-bot aria-label="AI 상담 닫기">×</button>',
         '</header>',
-        '<div class="bn-util-bar">',
-          '<button type="button" class="bn-util" id="bnVoiceToggle" role="switch" aria-checked="false"><span>음성 안내</span><span class="bn-switch" aria-hidden="true"></span><span class="bn-state" id="bnVoiceState">꺼짐</span></button>',
-          '<span class="bn-util-sep" aria-hidden="true"></span>',
-          '<button type="button" class="bn-util" id="bnNewChat">대화 초기화</button>',
-          '<span class="bn-util-sep" aria-hidden="true"></span>',
-          '<button type="button" class="bn-util" id="bnPrevQ">이전 질문</button>',
-          '<button type="button" class="bn-util gold" data-bn-open-visit>방문예약</button>',
-        '</div>',
-        '<div class="bn-topics"><div class="bn-topics-label">자주 찾는 질문</div><div class="bn-topic-grid" id="bnTopicGrid"></div></div>',
         '<div class="bn-chat" id="bnChat" aria-live="polite"></div>',
+        '<div class="bn-chips" id="bnTopicGrid" role="group" aria-label="자주 찾는 질문"></div>',
         '<div class="bn-bot-foot">',
-          '<div class="bn-composer">',
-            '<input class="bn-input" id="bnInput" type="text" autocomplete="off" placeholder="궁금한 내용을 입력해 주세요" aria-label="질문 입력">',
-            '<button type="button" class="bn-c-btn bn-mic" id="bnMic" aria-label="음성 입력">' + ICON_MIC + '</button>',
-            '<button type="button" class="bn-c-btn send" id="bnSend" aria-label="전송">' + ICON_SEND + '</button>',
+          '<div class="bn-composer-row">',
+            '<div class="bn-composer">',
+              '<input class="bn-input" id="bnInput" type="text" autocomplete="off" placeholder="궁금한 내용을 입력하세요" aria-label="질문 입력">',
+            '</div>',
+            '<button type="button" class="bn-send" id="bnSend" aria-label="전송">' + ICON_SEND + '</button>',
           '</div>',
-          '<p class="bn-foot-note">개인정보를 입력하지 마세요. 음성 입력은 브라우저의 음성 인식을 이용합니다.</p>',
+          '<p class="bn-foot-note">※ 24시간 자동 안내 창이며, 정확한 잔여 호실·최신 조건은 담당자 상담 기준으로 확인해 주세요.</p>',
         '</div>',
       '</section>',
     '</div>',
@@ -253,11 +243,6 @@
   var topicGrid = root.querySelector("#bnTopicGrid");
   var inputEl = root.querySelector("#bnInput");
   var sendBtn = root.querySelector("#bnSend");
-  var micBtn = root.querySelector("#bnMic");
-  var newChatBtn = root.querySelector("#bnNewChat");
-  var prevBtn = root.querySelector("#bnPrevQ");
-  var voiceToggle = root.querySelector("#bnVoiceToggle");
-  var voiceState = root.querySelector("#bnVoiceState");
 
   var visitModal = root.querySelector("#bnVisitModal");
   var visitPanel = root.querySelector("#bnVisitPanel");
@@ -300,15 +285,26 @@
   var doneIc = root.querySelector("#bnDoneIc");
   var doneClose = root.querySelector("#bnDoneClose");
 
-  /* 주제 버튼 */
+  /* 빠른 질문 칩 + 방문예약·전화 상담 CTA */
   TOPICS.forEach(function (t) {
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "bn-topic";
+    b.className = "bn-chip";
     b.setAttribute("data-topic", t.id);
     b.textContent = t.label;
     topicGrid.appendChild(b);
   });
+  var chipVisit = document.createElement("button");
+  chipVisit.type = "button";
+  chipVisit.className = "bn-chip visit";
+  chipVisit.setAttribute("data-bn-open-visit", "");
+  chipVisit.textContent = "방문예약";
+  topicGrid.appendChild(chipVisit);
+  var chipCall = document.createElement("a");
+  chipCall.className = "bn-chip call";
+  chipCall.href = TEL_HREF;
+  chipCall.textContent = "전화 상담";
+  topicGrid.appendChild(chipCall);
 
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
 
@@ -336,9 +332,6 @@
   }
 
   /* ───────── AI 상담사 ───────── */
-  var askedStack = [];
-  var voiceOn = false;
-
   function renderAnswer(text) {
     var lines = String(text).split("\n");
     var out = "";
@@ -347,24 +340,8 @@
       if (l.indexOf("• ") === 0) out += '<span class="bn-li">' + l.slice(2) + "</span>";
       else out += '<span class="bn-line">' + l + "</span>";
     }
-    out += '<span class="bn-actions"><a class="bn-act" href="' + TEL_HREF + '">' + ICON_PHONE + "전화 상담 " + TEL_TEXT + '</a><button type="button" class="bn-act visit" data-bn-open-visit>방문예약</button></span>';
+    out += '<span class="bn-actions"><button type="button" class="bn-act visit" data-bn-open-visit>방문예약</button><a class="bn-act call" href="' + TEL_HREF + '">전화 상담</a></span>';
     return out;
-  }
-  function plainText(html) {
-    var tmp = document.createElement("div");
-    tmp.innerHTML = html;
-    return (tmp.textContent || "").replace(/\s+/g, " ").trim();
-  }
-  function speakIfOn(html) {
-    if (!voiceOn) return;
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") return;
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(plainText(html));
-      u.lang = "ko-KR";
-      u.rate = 1;
-      window.speechSynthesis.speak(u);
-    } catch (e) { /* noop */ }
   }
   function addMsg(role, content) {
     var d = document.createElement("div");
@@ -373,11 +350,10 @@
     else d.innerHTML = content;
     chatEl.appendChild(d);
     chatEl.scrollTop = chatEl.scrollHeight;
-    if (role === "bot") speakIfOn(content);
     return d;
   }
   function setActiveTopic(id) {
-    var btns = topicGrid.querySelectorAll(".bn-topic");
+    var btns = topicGrid.querySelectorAll(".bn-chip[data-topic]");
     for (var i = 0; i < btns.length; i++) {
       if (id && btns[i].getAttribute("data-topic") === id) btns[i].classList.add("active");
       else btns[i].classList.remove("active");
@@ -388,10 +364,8 @@
     if (!q) return;
     opts = opts || {};
     addMsg("user", q);
-    panel.classList.add("chatting");
     var entry = opts.topicId ? kbById(opts.topicId) : answerFor(q);
     addMsg("bot", renderAnswer(entry ? entry.text : FALLBACK_TEXT));
-    if (!opts.noPush) askedStack.push({ q: q, topicId: opts.topicId || null });
     setActiveTopic(opts.topicId || null);
   }
   function greet() {
@@ -399,7 +373,7 @@
   }
 
   topicGrid.addEventListener("click", function (e) {
-    var b = e.target && e.target.closest ? e.target.closest(".bn-topic") : null;
+    var b = e.target && e.target.closest ? e.target.closest(".bn-chip[data-topic]") : null;
     if (!b) return;
     askText(b.textContent, { topicId: b.getAttribute("data-topic") });
   });
@@ -413,81 +387,6 @@
   sendBtn.addEventListener("click", submitInput);
   inputEl.addEventListener("keydown", function (e) {
     if (e.key === "Enter") { e.preventDefault(); submitInput(); }
-  });
-
-  newChatBtn.addEventListener("click", function () {
-    chatEl.innerHTML = "";
-    askedStack = [];
-    panel.classList.remove("chatting");
-    setActiveTopic(null);
-    if (voiceOn) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-    greet();
-  });
-
-  prevBtn.addEventListener("click", function () {
-    if (!askedStack.length) {
-      addMsg("bot", "아직 이전 질문 내역이 없습니다. 위 주제 버튼을 누르거나 궁금한 내용을 입력해 보세요.");
-      return;
-    }
-    var item = askedStack.length >= 2 ? askedStack[askedStack.length - 2] : askedStack[askedStack.length - 1];
-    panel.classList.add("chatting");
-    addMsg("user", "이전 질문 · " + item.q);
-    var entry = item.topicId ? kbById(item.topicId) : answerFor(item.q);
-    addMsg("bot", renderAnswer(entry ? entry.text : FALLBACK_TEXT));
-    setActiveTopic(item.topicId || null);
-  });
-
-  /* 음성 상담 토글 (Web Speech Synthesis) */
-  voiceToggle.addEventListener("click", function () {
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-      addMsg("bot", "이 브라우저에서는 음성 안내(답변 읽어주기)를 지원하지 않습니다.");
-      return;
-    }
-    voiceOn = !voiceOn;
-    voiceToggle.setAttribute("aria-checked", voiceOn ? "true" : "false");
-    voiceState.textContent = voiceOn ? "켜짐" : "꺼짐";
-    if (!voiceOn) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-    else addMsg("bot", "음성 안내를 켰습니다. 이제 답변을 소리로 읽어 드립니다.");
-  });
-
-  /* 음성 입력 (Web Speech API SpeechRecognition) */
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var recognizer = null;
-  var listening = false;
-  function setListening(on) {
-    listening = on;
-    micBtn.classList.toggle("listening", on);
-    micBtn.setAttribute("aria-label", on ? "음성 입력 중지" : "음성 입력");
-  }
-  micBtn.addEventListener("click", function () {
-    if (!SR) {
-      addMsg("bot", "이 브라우저에서는 음성 입력을 지원하지 않습니다. 키보드로 궁금한 내용을 입력해 주세요.");
-      return;
-    }
-    if (listening) { try { recognizer && recognizer.stop(); } catch (e) {} return; }
-    try {
-      recognizer = new SR();
-      recognizer.lang = "ko-KR";
-      recognizer.interimResults = false;
-      recognizer.maxAlternatives = 1;
-      recognizer.onstart = function () { setListening(true); };
-      recognizer.onresult = function (ev) {
-        var text = "";
-        try { text = ev.results[0][0].transcript || ""; } catch (e) {}
-        text = text.trim();
-        if (text) { inputEl.value = text; askText(text); inputEl.value = ""; }
-      };
-      recognizer.onerror = function (ev) {
-        setListening(false);
-        if (ev && ev.error === "not-allowed") addMsg("bot", "마이크 권한이 필요합니다. 브라우저의 마이크 권한을 허용한 뒤 다시 눌러 주세요.");
-        else addMsg("bot", "음성 입력을 사용할 수 없습니다. 키보드로 궁금한 내용을 입력해 주세요.");
-      };
-      recognizer.onend = function () { setListening(false); };
-      recognizer.start();
-    } catch (e) {
-      setListening(false);
-      addMsg("bot", "음성 입력을 시작하지 못했습니다. 키보드로 궁금한 내용을 입력해 주세요.");
-    }
   });
 
   /* ───────── 모달 열기/닫기 ───────── */
@@ -508,8 +407,6 @@
     if (botModal.hidden) return;
     botModal.hidden = true;
     fabBtn.setAttribute("aria-expanded", "false");
-    if (voiceOn) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-    if (listening && recognizer) { try { recognizer.stop(); } catch (e) {} }
     syncLock();
   }
   function openVisit() {
