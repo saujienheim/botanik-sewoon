@@ -10,7 +10,17 @@
 
   var TEL_HREF = "tel:15551903";
   var TEL_TEXT = "1555-1903";
-  var FORM_ENDPOINT = "https://formsubmit.co/ajax/sh1986@naver.com";
+  var FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbxXF45UwLKEu2JVNYAV2Vr6JNs03-Gc9fUnToeXdFcqLhoK1bHoYCBz2FnEbFyHH9WBhg/exec";
+  /* UTM 유입경로 자동 저장·읽기 (서브페이지 이동 후 예약해도 sessionStorage로 보존) */
+  var utmParams = {};
+  try {
+    var sp = new URLSearchParams(window.location.search);
+    ["utm_source", "utm_medium", "utm_campaign"].forEach(function (k) {
+      var v = sp.get(k);
+      if (v) { sessionStorage.setItem("eroun_" + k, v); utmParams[k] = v; }
+      else { var sv = sessionStorage.getItem("eroun_" + k); if (sv) utmParams[k] = sv; }
+    });
+  } catch (e) {}
   var FORM_SUBJECT = "[호텔 더 보타닉] 새 방문예약 접수";
   var COMPLEX_NAME = "호텔 더 보타닉 세운명동";
   var ICON_CHECK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
@@ -720,9 +730,10 @@
       "방문 희망시간": data.time,
       "예약자 성함": data.name,
       "연락처": data.phone,
-      "_subject": FORM_SUBJECT,
-      "_template": "table",
-      "_captcha": "false",
+      "utm_source": utmParams.utm_source || "직접/미지정",
+      "utm_medium": utmParams.utm_medium || "",
+      "utm_campaign": utmParams.utm_campaign || "",
+      "page_url": window.location.href,
       "_honey": honeyInput ? honeyInput.value : ""
     };
   }
@@ -770,7 +781,7 @@
     try {
       fetch(FORM_ENDPOINT, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=utf-8", "Accept": "application/json" },
         body: JSON.stringify(payload),
         signal: ctrl ? ctrl.signal : undefined
       }).then(function (res) {
